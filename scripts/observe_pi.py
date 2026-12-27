@@ -15,7 +15,7 @@ import httpx
 def read_service(name):
     pid = int(
         subprocess.check_output(
-            ["systemctl", "show", "-p", "MainPID", "--value", "bch-mining-" + name]
+            ["systemctl", "show", "-p", "MainPID", "--value", "cashsolo-" + name]
         )
     )
     info = Path("/proc") / str(pid)
@@ -35,7 +35,7 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
     begin = time.monotonic()
-    root = Path("/var/lib/bch-mining-stack")
+    root = Path("/var/lib/cashsolo")
     with (
         args.out.open("x", encoding="utf8") as file,
         httpx.Client(trust_env=False, timeout=5) as client,

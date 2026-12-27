@@ -1,6 +1,6 @@
 # BCH Stratum Plugin Test
 
-Run these checks from the dashboard directory. Use a free local port if the Mining Stack web service is already running.
+Run these checks from the dashboard directory. Use a free local port if the CashSolo web service is already running.
 
 ## 1. Share one runtime_status.json path
 

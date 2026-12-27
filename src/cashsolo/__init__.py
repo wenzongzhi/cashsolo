@@ -10,5 +10,5 @@ project = (
 __version__ = (
     tomllib.loads(project.read_text("utf8"))["project"]["version"]
     if project.exists()
-    else version("bch-mining-stack")
+    else version("cashsolo")
 )

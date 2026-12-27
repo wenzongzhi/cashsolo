@@ -1,4 +1,4 @@
-# 源码开发与测试
+# CashSolo 源码开发与测试
 
 如果只需要生成 Windows 安装包，直接按 [README 的 Windows 本地构建步骤](../README.md#windows-本地构建) 操作。构建脚本会自动执行依赖安装、核心和产品回归、冻结程序自检。
 
@@ -34,9 +34,19 @@ python -m pip check
 ## 回归与接口
 
 ```sh
+python -m cashsolo --version
+python -m cashsolo --help
 python -m unittest discover -s .work/core/test -v
 python -m pytest -q
 python scripts/openapi.py
+```
+
+静态检查使用与 CI 相同的 Ruff 和 mypy。
+
+```sh
+python -m pip install ruff==0.14.10 mypy==1.18.2
+ruff check src scripts tests
+mypy --follow-imports=skip --ignore-missing-imports src/cashsolo
 ```
 
 调试用的 OpenAPI 文件位于 `build/openapi`。另在 `python-service-dashboard` 目录运行 `python -m pytest -q` 可单独验证旧状态文件适配器。
@@ -46,23 +56,23 @@ python scripts/openapi.py
 开发进程使用独立目录 `.work/dev`。不要指向生产数据目录。已有安装版占用默认端口时，请在独立环境调试。先从根目录运行一次初始化。
 
 ```sh
-python -m bch_mining_stack --dev-dir .work/dev initialize
+python -m cashsolo --dev-dir .work/dev initialize
 ```
 
 使用两个已准备好上述环境的终端，分别运行一条命令。按 Ctrl+C 可结束对应进程。
 
 ```sh
-python -m bch_mining_stack --dev-dir .work/dev core
-python -m bch_mining_stack --dev-dir .work/dev web
+python -m cashsolo --dev-dir .work/dev core
+python -m cashsolo --dev-dir .work/dev web
 ```
 
-首次配置时在第三个终端执行 `python -m bch_mining_stack --dev-dir .work/dev admin setup-token`。一次性代码仅供本机输入，请勿写入日志。
+首次配置时在第三个终端执行 `python -m cashsolo --dev-dir .work/dev admin setup-token`。一次性代码仅供本机输入，请勿写入日志。
 
-Windows 的 `start.bat` 和 `start.ps1` 可在开发环境准备好后启动两个后台进程并打印 PID。旧版 start-stack 脚本不适用于 v1。
+Windows 的 `start.bat` 和 `start.ps1` 可在开发环境准备好后启动两个后台进程并打印 PID。仅使用本仓库随附的启动脚本。
 
 ## 其他验证与发布
 
 * 安装 Chrome 和 Playwright 1.56.0 后，执行 `python tests/browser_e2e.py`。
 * 已有独立 BCHN 二进制时执行 `python tests/regtest.py /path/to/bitcoind --latency`，脚本只启动临时 Regtest 节点。
-* Windows 安装验收脚本 `packaging/test_windows.ps1` 会实际安装、重启和卸载服务，仅限干净的一次性虚拟机。
+* Windows 安装验收脚本 `packaging/test_windows.ps1` 会实际安装、重启和卸载服务，仅限干净的一次性虚拟机。另在干净的 Windows VM 中以管理员身份运行 `.\packaging\test_windows.ps1 -TestLan`，可检查首次安装默认不开放 LAN、第二轮显式选择 LAN 后的规则范围与卸载清理。
 * [CI](../.github/workflows/ci.yml) 执行源码和回环回归。[发布工作流](../.github/workflows/release.yml) 支持手动构建及受保护版本标签。受保护版本标签触发的三个目标全部成功后才创建预发布草稿。未完成硬件验收前不正式发布。

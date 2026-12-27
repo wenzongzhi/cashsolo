@@ -23,8 +23,8 @@ Get-BuildDependency 'https://api.nuget.org/v3-flatcontainer/tools.innosetup/6.4.
 Expand-Archive .work/inno.zip .work/inno -Force
 if ((Get-AuthenticodeSignature .work/inno/tools/ISCC.exe).Status -ne 'Valid') { throw 'Invalid compiler signature' }
 $version=Invoke-PythonBuild scripts/artifacts.py version
-Invoke-PythonBuild -m PyInstaller --noconfirm packaging/stack.spec
-$cli='dist/bch-mining-stack/bch-mining-stack.exe'
+Invoke-PythonBuild -m PyInstaller --noconfirm packaging/cashsolo.spec
+$cli='dist/cashsolo/cashsolo.exe'
 if ((& $cli --version) -ne $version) { throw 'Version mismatch' }
 & $cli --help
 if ($LASTEXITCODE -ne 0) { throw 'CLI failure' }
@@ -33,4 +33,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Frozen smoke failure' }
 Invoke-PythonBuild scripts/artifacts.py notices
 & .work/inno/tools/ISCC.exe /Q "/DProductVersion=$version" packaging/windows/installer.iss
 if ($LASTEXITCODE -ne 0) { throw 'Installer build failure' }
-Invoke-PythonBuild scripts/artifacts.py "dist/bitcoincash-mining-stack_$($version)_windows_x64.exe"
+Invoke-PythonBuild scripts/artifacts.py "dist/cashsolo_$($version)_windows_x64.exe"

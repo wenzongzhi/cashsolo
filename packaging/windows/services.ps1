@@ -1,9 +1,9 @@
 param([Parameter(Mandatory)][ValidateSet('Prepare','Install','Remove','Purge')][string]$Action,[switch]$Lan)
 $ErrorActionPreference = 'Stop'
-$root = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'BCH Mining Stack'
-$cli = Join-Path $PSScriptRoot 'bch-mining-stack.exe'
+$root = Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'CashSolo'
+$cli = Join-Path $PSScriptRoot 'cashsolo.exe'
 $sc = "$env:SystemRoot\System32\sc.exe"
-$names = 'BCHMiningCore','BCHMiningWeb'
+$names = 'CashSoloCore','CashSoloWeb'
 trap {
     # An early SCM failure may occur before ProgramData exists.
     $failure = "{0:u} {1} line {2}: {3}" -f (Get-Date),$Action,$_.InvocationInfo.ScriptLineNumber,$_.Exception.Message
@@ -49,7 +49,7 @@ function Set-ProductAccess([string]$Folder,[string[]]$Rights) {
 }
 if (Test-Path -LiteralPath $root) { Assert-SafeDirectory $root }
 if ($Action -eq 'Purge') {
-    if ([IO.Path]::GetFullPath($root) -ne (Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'BCH Mining Stack')) { throw 'Path mismatch' }
+    if ([IO.Path]::GetFullPath($root) -ne (Join-Path ([Environment]::GetFolderPath('CommonApplicationData')) 'CashSolo')) { throw 'Path mismatch' }
     if (Test-Path -LiteralPath $root) {
         Get-ChildItem -Force -Recurse -LiteralPath $root | ForEach-Object { Assert-SafeDirectory $_.FullName }
         Remove-Item -LiteralPath $root -Recurse -Force
@@ -69,7 +69,7 @@ if ($Action -ne 'Install') {
         Invoke-Checked $cli @('backup','--out',"$root\backup-$([guid]::NewGuid())")
     }
     if ($Action -eq 'Remove') {
-        Get-NetFirewallRule -Name 'BCHMiningStack-LAN' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
+        Get-NetFirewallRule -Name 'CashSolo-LAN' -ErrorAction SilentlyContinue | Remove-NetFirewallRule
     }
     exit 0
 }
@@ -83,9 +83,9 @@ foreach ($name in $names) {
     Invoke-Checked $sc @('sidtype',$name,'unrestricted')
     Invoke-Checked $sc @('failure',$name,'reset=','86400','actions=','restart/5000')
 }
-$core = 'NT SERVICE\BCHMiningCore|Modify'
-$web = 'NT SERVICE\BCHMiningWeb|Modify'
-$read = 'NT SERVICE\BCHMiningCore|ReadAndExecute','NT SERVICE\BCHMiningWeb|ReadAndExecute'
+$core = 'NT SERVICE\CashSoloCore|Modify'
+$web = 'NT SERVICE\CashSoloWeb|Modify'
+$read = 'NT SERVICE\CashSoloCore|ReadAndExecute','NT SERVICE\CashSoloWeb|ReadAndExecute'
 Set-ProductAccess $root $read
 Set-ProductAccess "$root\shared" $read
 Set-ProductAccess "$root\core" @($core)
@@ -101,8 +101,8 @@ for ($i=0;$i -lt 30;$i++) {
     if ($LASTEXITCODE -eq 0) { break }
     Start-Sleep -Seconds 1
 }
-if ($LASTEXITCODE -ne 0) { throw 'Service readiness check failed. Check ProgramData\BCH Mining Stack\logs.' }
-if ($Lan -and -not (Get-NetFirewallRule -Name 'BCHMiningStack-LAN' -ErrorAction SilentlyContinue)) {
-    New-NetFirewallRule -Name 'BCHMiningStack-LAN' -DisplayName 'BCH Mining Stack LAN' -Direction Inbound -Profile Private -RemoteAddress LocalSubnet -Protocol TCP -LocalPort 3333,8000 -Action Allow -Program $cli
+if ($LASTEXITCODE -ne 0) { throw 'Service readiness check failed. Check ProgramData\CashSolo\logs.' }
+if ($Lan -and -not (Get-NetFirewallRule -Name 'CashSolo-LAN' -ErrorAction SilentlyContinue)) {
+    New-NetFirewallRule -Name 'CashSolo-LAN' -DisplayName 'CashSolo LAN' -Direction Inbound -Profile Private -RemoteAddress LocalSubnet -Protocol TCP -LocalPort 3333,8000 -Action Allow -Program $cli
 }
 exit 0

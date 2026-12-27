@@ -4,7 +4,7 @@ A small, plugin-based FastAPI framework for exposing the runtime state of long-r
 
 This BCH variant registers only the read-only Bitcoin Cash Stratum Proxy plugin. The home page displays the first registered plugin. It reads the status file specified by `BCH_RUNTIME_STATUS_FILE` and shows `stopped` with no metrics when that file is missing. See [the plugin guide](TEST_BCH_PLUGIN.md).
 
-Keep this compatibility dashboard on a trusted local interface. Its snapshots contain miner addresses, connection details and local paths. The Mining Stack v1 public web service runs separately. If port 8000 is already in use, set `DASHBOARD_PORT` to a free port before running this application.
+Keep this compatibility dashboard on a trusted local interface. Its snapshots contain miner addresses, connection details and local paths. The CashSolo v1 public web service runs separately. If port 8000 is already in use, set `DASHBOARD_PORT` to a free port before running this application.
 
 ## Architecture
 

@@ -8,10 +8,10 @@ from conftest import run, wait
 from fastapi.testclient import TestClient
 from harness import Miner, legacy
 
-from bch_mining_stack.api import control
-from bch_mining_stack.config import Fault
-from bch_mining_stack.db import db, migrate
-from bch_mining_stack.manager import Manager
+from cashsolo.api import control
+from cashsolo.config import Fault
+from cashsolo.db import db, migrate
+from cashsolo.manager import Manager
 
 
 def test_control(manager, cfg, node):

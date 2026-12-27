@@ -9,8 +9,8 @@ import httpx
 from conftest import port, wait
 from harness import Miner, legacy
 
-from bch_mining_stack.cli import Paths
-from bch_mining_stack.db import db, migrate
+from cashsolo.cli import Paths
+from cashsolo.db import db, migrate
 
 
 def test_processes(tmp_path, cfg):
@@ -31,7 +31,7 @@ def test_processes(tmp_path, cfg):
             str(Path(part).resolve()) for part in ("src", ".work/core")
         )
         proc = subprocess.Popen(
-            [sys.executable, "-m", "bch_mining_stack", "--dev-dir", str(tmp_path), cmd],
+            [sys.executable, "-m", "cashsolo", "--dev-dir", str(tmp_path), cmd],
             env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

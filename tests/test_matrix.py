@@ -8,9 +8,9 @@ from bch_stratum_core.rpc import RpcClient
 from conftest import run, wait
 from harness import Miner, legacy, template
 
-from bch_mining_stack.config import Apply, Fault
-from bch_mining_stack.db import db
-from bch_mining_stack.stats import rates
+from cashsolo.config import Apply, Fault
+from cashsolo.db import db
+from cashsolo.stats import rates
 
 
 def test_candidate_proposal_and_unknown(node):

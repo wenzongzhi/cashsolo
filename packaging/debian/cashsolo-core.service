@@ -1,13 +1,13 @@
 [Unit]
-Description=BCH Mining Stack core
+Description=CashSolo core
 After=network.target
 
 [Service]
 Type=simple
-User=bch-mining-core
-Group=bch-mining-core
-SupplementaryGroups=bch-mining-ipc
-ExecStart=/usr/bin/bch-mining-stack core
+User=cashsolo-core
+Group=cashsolo-core
+SupplementaryGroups=cashsolo-ipc
+ExecStart=/usr/bin/cashsolo core
 Restart=on-failure
 RestartSec=5s
 TimeoutStopSec=45s
@@ -15,7 +15,7 @@ NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true
 PrivateTmp=true
-ReadWritePaths=/var/lib/bch-mining-stack/core /run/bch-mining-stack
+ReadWritePaths=/var/lib/cashsolo/core /run/cashsolo
 UMask=0077
 
 [Install]

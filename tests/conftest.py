@@ -4,8 +4,8 @@ import time
 import pytest
 from harness import Node
 
-from bch_mining_stack.config import Apply, Command
-from bch_mining_stack.manager import Manager
+from cashsolo.config import Apply, Command
+from cashsolo.manager import Manager
 
 
 def port():

@@ -1,5 +1,46 @@
 # v1.0.0 预发布验证
 
+## CashSolo 产品标识迁移 · 2026-12-27 至 28（UTC+8）
+
+**v1.0.0 PRE-RELEASE，仍待平台安装和硬件验收。** 在 `codex/product-v1` 的 `9be5a3b2be957d6791e7d674045fe054500a9956` 工作区完成迁移。未创建提交或标签。此轮 Windows 安装包的 JSON 记录构建时的 HEAD，尚未包含这批未提交的改动。复现本轮构建需配套工作区变更或补丁，不能仅检出这个 SHA。
+
+### 范围与实测
+
+- 采用[全新安装](migration.md)方案。产品包、CLI、服务、账户、路径、构建、工作流与操作指南同步改名。保留原有 AppId，旧名称安装必须先卸载。仅未来 CashSolo 同名版本可按原流程升级。历史记录与旧包哈希不用于验收本次构建。
+- 环境为 Windows 11 x64、CPython 3.12.6。使用独立工作副本，按原锁文件校验安装，未复用旧版 dist。核心提交 `00115d97aa12ff0410c1d0a457677712fa112465`，`scripts/core.py`、`pip check` 通过。源码 `--version` 输出 1.0.0，`--help` 显示 cashsolo、新名称和数据目录。离线构建 wheel，在独立目标目录核对入口、版本回退、资源与自检通过。
+
+| 验证 | 结果 |
+|---|---|
+| 核心 unittest | 31/31 通过，归档、核心锁和独立引擎未改 |
+| 产品 pytest | 16/16 通过，包含新增 CLI 和 FastAPI 标题断言 |
+| 兼容 Dashboard pytest | 4/4 通过，组件仅修改两处外部称呼 |
+| Ruff 0.14.10 / mypy 1.18.2 | 通过，mypy 检查 12 个源文件 |
+| 离线 OpenAPI | 基线与新工作区生成后逐对象比对。control 11 路径完全相同，public 7、admin 23 路径仅 info.title 更新为 CashSolo Dashboard 和 CashSolo Admin |
+| Chrome 159.0.8154.113 | 现有浏览器 E2E 在 Windows 回环临时端口通过。核对两页 title/h1、首次配置、登录、地址查询、Worker 和 390 像素移动布局。未访问生产端口 |
+| BCHN 29.2.0 Regtest | 使用校验过 SHA256 的 Windows 归档及临时双节点，运行 `tests/regtest.py … --latency`。高度 106、107 的区块提交与收益脚本、带交易区块、失效处理和重启历史均通过。100 次 tip 通知 P95 1.063 秒，最大 1.094 秒 |
+| 核心延迟模拟 | 20 个连接、100 次更新，中位数 1.031 秒，P95 1.063 秒，最大 1.093 秒 |
+| 静态验收 | PowerShell 5.1 及 7 解析通过。两个 Bash 脚本和四个 Debian 维护脚本语法通过。核对工作流 YAML、固定 SHA、runner、发布门槛、两份 XML 与两个 systemd unit 的身份、路径和授权。SQL、CSS、JS、依赖锁、许可和独立组件源码逐文件核对无变化 |
+
+### Windows x64 构建
+
+运行 `packaging/build_windows.ps1`。第一次经由父进程调用时，PowerShell 5.1 子进程找不到 Get-FileHash。仅在重试的子进程使用默认模块搜索路径后，原脚本完整通过。WinSW 2.12.0 和 Inno Setup 6.4.3 使用本机已有的原始下载文件，脚本核对两份 SHA256 和编译器签名。构建重复通过 31 项核心和 16 项产品测试。PowerShell 5.1 的服务注册参数模拟通过，覆盖含空格路径引号、独立账户、自动启动和错误返回码，无 SCM 写入。
+
+- PyInstaller 6.21.0 冻结的 `dist/cashsolo/cashsolo.exe` 为 x64。离开源码路径后单独验证版本、帮助、self-test、10 份打包资源。程序和安装器的 ProductName 为 CashSolo，版本为 1.0.0。Inno Setup 的版本字符串含固定长度尾部空格，另核对数值版本 1.0.0.0。
+- 此批次未签名安装包 `cashsolo_1.0.0_windows_x64.exe` 共 22,670,835 字节，SHA256 为 `97aa444004c738158348ee39004291d1df32bfd35dfd9acc6c2639293e6eebe8`。同批次 .sha256 与 JSON 的目标、字节数、摘要和锁定版本核对通过。
+- 产品及兼容 Dashboard 各有一条 Starlette TestClient 使用 httpx 的弃用警告，PyInstaller 提示未找到 tzdata 隐式导入。未改依赖，冻结自检通过。
+
+### NOT RUN · 待验收
+
+- 此机没有干净可丢弃的 Windows runner。实际安装、重装升级、SCM 路径回读、ACL、Web 单独重启、LAN 规则和静默卸载保留数据均待 VM 执行 `packaging/test_windows.ps1`，另用干净 VM 运行 `-TestLan`。安装器默认仍不开放 LAN。
+- 没有 Debian 12 原生 amd64/arm64 或可用容器、systemd 环境。两平台均未构建 DEB，待分别按[开发指南](development.md)与发布工作流验证 ELF、包内容、无系统 Python 自检、安装、权限隔离、重装、remove 和 purge。
+- 未运行远端 CI、生产环境升级或主网测试。维护者卸载旧版、全新安装、重启后两服务和防火墙、ASIC 持续有效 Share、Chipnet 与 72 小时硬件验证仍待实测。未创建 Release。
+
+---
+
+## 历史记录（旧产品名称期间）
+
+以下为迁移前的原始实测记录。旧包、旧目录或覆盖修复操作仅作历史证据，当前操作以 [README](../README.md) 和[全新安装指南](migration.md)为准。
+
 本机 Windows x64，Python 3.12.6，2026-12-21 开始。全部模拟节点仅绑定回环，未接触生产 RPC、真实钱包或在用矿机。基线提交见 design-adjustments.md。
 
 ## M0
