@@ -297,7 +297,7 @@ class Web:
 
 def public(w):
     limits = Limits()
-    app = app_base("BCH Mining Dashboard")
+    app = app_base("CashSolo Dashboard")
 
     @app.get("/")
     @app.get("/address/{address}")
@@ -403,7 +403,7 @@ def admin(w):
             }.get(route[len(p) :], "FULL")
             req.state.identity = auth.session(path, req, scope)
 
-    app = app_base("BCH Mining Admin", guard)
+    app = app_base("CashSolo Admin", guard)
     app.router.redirect_slashes = False
 
     @app.get(p + "/setup/status")

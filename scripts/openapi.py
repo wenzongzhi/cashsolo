@@ -5,10 +5,10 @@ import json
 import tempfile
 from pathlib import Path
 
-from bch_mining_stack.api import control
-from bch_mining_stack.cli import Paths
-from bch_mining_stack.manager import Manager
-from bch_mining_stack.web import Web
+from cashsolo.api import control
+from cashsolo.cli import Paths
+from cashsolo.manager import Manager
+from cashsolo.web import Web
 
 with tempfile.TemporaryDirectory() as tmp:
     p = Paths(Path(tmp), True)

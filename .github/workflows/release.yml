@@ -34,9 +34,9 @@ jobs:
         run: |
           docker run --rm -v "$PWD/dist:/packages:ro" debian:12-slim sh -ec '
             apt-get update
-            apt-get install -y --no-install-recommends /packages/*.deb
-            bch-mining-stack self-test
-            apt-get remove -y bitcoincash-mining-stack
+            apt-get install -y --no-install-recommends /packages/cashsolo_*.deb
+            cashsolo self-test
+            apt-get remove -y cashsolo
           '
       - name: Host systemd integration
         run: sudo bash packaging/test_linux.sh
@@ -44,9 +44,9 @@ jobs:
         with:
           name: ${{ matrix.arch }}
           path: |
-            dist/*.deb
-            dist/*.json
-            dist/*.sha256
+            dist/cashsolo_*.deb
+            dist/cashsolo_*.json
+            dist/cashsolo_*.sha256
             dist/THIRD-PARTY-NOTICES.txt
   windows:
     needs: verify
@@ -64,9 +64,9 @@ jobs:
         with:
           name: windows
           path: |
-            dist/*.exe
-            dist/*.json
-            dist/*.sha256
+            dist/cashsolo_*_windows_x64.exe
+            dist/cashsolo_*.json
+            dist/cashsolo_*.sha256
             dist/THIRD-PARTY-NOTICES.txt
   publish:
     needs: [windows, debian]
@@ -86,11 +86,11 @@ jobs:
         run: |
           test "$GITHUB_REF_NAME" = "v$(python scripts/artifacts.py version)"
           mkdir release
-          cp outputs/*/*.deb outputs/*/*.exe release/
+          cp outputs/*/cashsolo_*.deb outputs/*/cashsolo_*_windows_x64.exe release/
           cp docs/test-report.md release/
           cat outputs/*/THIRD-PARTY-NOTICES.txt > release/THIRD-PARTY-NOTICES.txt
-          jq -s -e 'if length == 3 then . else error("missing target") end' outputs/*/*.json > release/release-manifest.json
-          cat outputs/*/*.sha256 > release/SHA256SUMS
+          jq -s -e 'if length == 3 then . else error("missing target") end' outputs/*/cashsolo_*.json > release/release-manifest.json
+          cat outputs/*/cashsolo_*.sha256 > release/SHA256SUMS
           cd release
           sha256sum --check SHA256SUMS
       - name: Draft only until hardware sign-off

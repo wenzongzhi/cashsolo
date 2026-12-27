@@ -13,7 +13,7 @@ from bch_stratum_core.rpc import RpcClient, RpcError
 from conftest import port, run, wait
 from harness import Miner, legacy
 
-from bch_mining_stack.manager import Manager
+from cashsolo.manager import Manager
 
 
 def exercise(root, node_port, proc):

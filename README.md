@@ -1,4 +1,4 @@
-# Bitcoin Cash Mining Stack v1.0.0 · PRE-RELEASE
+# CashSolo v1.0.0 · PRE-RELEASE
 
 面向可信局域网的 BCH Solo Mining Server。配置节点和矿机前请读 [迁移指南](docs/migration.md) 和 [实测报告](docs/test-report.md)。**当前尚未完成三平台安装验收、真实 ASIC、Chipnet 或 72 小时测试。不要覆盖现有主网部署。**
 
@@ -13,8 +13,8 @@
 已有 `codex/product-v1` 的本地副本时，在包含 `packaging` 和 `requirements.lock` 的项目根目录打开 PowerShell，直接进行第 2 步。首次下载可在一个可写目录中执行以下命令。
 
 ```powershell
-git clone --branch codex/product-v1 --single-branch https://github.com/wenzongzhi/bitcoincash-mining-stack.git
-Set-Location .\bitcoincash-mining-stack
+git clone --branch codex/product-v1 --single-branch https://github.com/wenzongzhi/cashsolo.git
+Set-Location .\cashsolo
 ```
 
 ### 2. 创建独立环境并构建
@@ -35,11 +35,11 @@ if ($LASTEXITCODE -eq 0) {
 
 ### 3. 查看安装包
 
-成功后使用 **`dist\bitcoincash-mining-stack_1.0.0_windows_x64.exe`**。同名 `.sha256` 和 `.json` 分别记录校验值和构建信息。`dist\bch-mining-stack\` 是包含依赖的程序目录，其中的 EXE 不能单独分发。下面两条命令显示的哈希应一致，忽略大小写。
+成功后使用 **`dist\cashsolo_1.0.0_windows_x64.exe`**。同名 `.sha256` 和 `.json` 分别记录校验值和构建信息。`dist\cashsolo\` 是包含依赖的程序目录，其中的 EXE 不能单独分发。下面两条命令显示的哈希应一致，忽略大小写。
 
 ```powershell
-Get-FileHash .\dist\bitcoincash-mining-stack_1.0.0_windows_x64.exe -Algorithm SHA256
-Get-Content .\dist\bitcoincash-mining-stack_1.0.0_windows_x64.sha256
+Get-FileHash .\dist\cashsolo_1.0.0_windows_x64.exe -Algorithm SHA256
+Get-Content .\dist\cashsolo_1.0.0_windows_x64.sha256
 ```
 
 **只需要安装包的话，到这里就完成了。** `start.bat` 是开发入口。`packaging\test_windows.ps1` 会实际安装和卸载服务，仅在可丢弃的干净虚拟机上运行。
@@ -67,12 +67,14 @@ Get-Content .\dist\bitcoincash-mining-stack_1.0.0_windows_x64.sha256
 
 ## 安装与初始化
 
+**旧名称的预发布包必须先卸载。** 本次采用全新安装，旧版与 CashSolo 共用 Windows AppId，不能直接覆盖。按[切换步骤](docs/migration.md)在维护窗口用旧版卸载程序移除旧服务，保留需要的旧数据作为私有归档。确认端口已释放，再安装 CashSolo 并重新初始化。新程序不会读取、搬迁或清理旧目录。
+
 BCHN 由操作者另行安装和同步，参阅 [官方发布页](https://bitcoincashnode.org/en/download)。在节点端启用 server 和受限的 RPC，只允许矿池服务器访问。RPC 及 Stratum V1 使用明文传输，仅供回环、受信任私网或独立加密隧道。无需把钱包或私钥交给本服务。
 
 使用他人提供的安装包时，安装前比对受信任渠道提供的 SHA256。当前本地生成的 Windows 包未签名，SmartScreen 可能警告。
 
-* Windows x64 使用管理员权限运行 bitcoincash-mining-stack_1.0.0_windows_x64.exe。在提升权限的 PowerShell 中执行 `& "$env:ProgramFiles\BCH Mining Stack\bch-mining-stack.exe" admin setup-token`。通过开始菜单进入 Admin Console。可选防火墙规则仅面向专用网络的本地子网。端口变更需手工调整。
-* Debian 12 amd64 或 arm64（包括 64 位 Pi OS 目标）在包目录执行 `sudo apt install ./bitcoincash-mining-stack_1.0.0_$(dpkg --print-architecture).deb`。然后执行 `sudo bch-mining-stack admin setup-token`。Debian 13 兼容性待实测。
+* Windows x64 使用管理员权限运行 cashsolo_1.0.0_windows_x64.exe。在提升权限的 PowerShell 中执行 `& "$env:ProgramFiles\CashSolo\cashsolo.exe" admin setup-token`。通过开始菜单进入 Admin Console。可选防火墙规则仅面向专用网络的本地子网。端口变更需手工调整。
+* Debian 12 amd64 或 arm64（包括 64 位 Pi OS 目标）在包目录执行 `sudo apt install ./cashsolo_1.0.0_$(dpkg --print-architecture).deb`。然后执行 `sudo cashsolo admin setup-token`。Debian 13 兼容性待实测。
 * 远程 Debian 在操作员电脑运行 `ssh -N -L 8001:127.0.0.1:8001 user@server`，打开 [管理端](http://127.0.0.1:8001)。不要将管理或控制端口映射到公网。自定义管理端口后两端都要用同一端口。
 
 1. 在 15 分钟内用一次性代码设置管理员，密码 12–256 字符。重复生成将使旧代码失效。
@@ -92,21 +94,21 @@ BCHN 由操作者另行安装和同步，参阅 [官方发布页](https://bitcoi
 
 ## Windows 管理页与卸载
 
-打开 [本机管理页](http://127.0.0.1:8001/) 时使用英文半角冒号。首次打开会进入 `/admin/setup`。如果无法连接，在 PowerShell 运行 `Get-Service BCHMiningCore,BCHMiningWeb`，应看到两个服务均为 `Running`。若安装目录存在但服务缺失，旧版安装器可能在处理含空格的路径时失败。使用[测试报告](docs/test-report.md)中注明的修复版安装包以管理员权限覆盖安装，无需先卸载。如果仍失败，查看安装目录下的 `service-install.log` 和数据目录下的 `logs`。
+打开 [本机管理页](http://127.0.0.1:8001/) 时使用英文半角冒号。首次打开会进入 `/admin/setup`。如果无法连接，在 PowerShell 运行 `Get-Service CashSoloCore,CashSoloWeb`，应看到两个服务均为 `Running`。若服务缺失或未启动，查看 `%ProgramFiles%\CashSolo\service-install.log` 和 `%ProgramData%\CashSolo\logs`，确认安装结果和端口占用。
 
-在 Windows 的“设置 → 应用 → 已安装的应用”中找到 **BCH Mining Stack**，选择“卸载”。也可以从开始菜单选择 **Uninstall BCH Mining Stack**，或直接运行默认路径 `C:\Program Files\BCH Mining Stack\unins000.exe`。安装器已包含卸载程序。
+在 Windows 的“设置 → 应用 → 已安装的应用”中找到 **CashSolo**，选择“卸载”。也可以从开始菜单选择 **Uninstall CashSolo**，或直接运行默认路径 `%ProgramFiles%\CashSolo\unins000.exe`。安装器已包含卸载程序。
 
-卸载程序会停止并移除两个服务。询问是否永久删除数据和本地备份时，**选“否”保留配置、数据库和备份**。选“是”会永久删除 `%ProgramData%\BCH Mining Stack` 整个目录，包含其中的备份。静默卸载默认保留数据。
+卸载程序会停止并移除两个服务。询问是否永久删除数据和本地备份时，**选“否”保留配置、数据库和备份**。选“是”会永久删除 `%ProgramData%\CashSolo` 整个目录，包含其中的备份。静默卸载默认保留数据。
 
 ## 运维
 
-* CLI 支持 --help、--version、status、core、web、self-test、admin setup-token、admin reset-password、backup --out PATH。维护命令使用本机管理员权限。reset-password 交互输入并撤销所有会话。setup-token 不能覆盖已有管理员。
-* Debian 使用 `sudo systemctl status bch-mining-core bch-mining-web` 和 `sudo journalctl -u bch-mining-core -u bch-mining-web -n 100`。Windows 使用 `Get-Service BCHMiningCore,BCHMiningWeb`，日志在 ProgramData 下本产品的 logs 子目录。控制台显示有限的审计条目。
-* 升级前停两个系统服务并执行 `bch-mining-stack backup --out 受限目录中的新路径`。备份包含密钥和明文 RPC 凭据，禁止上传。安装器覆盖升级保留数据。Debian `apt remove bitcoincash-mining-stack` 和 Windows 默认卸载保留数据，`apt purge bitcoincash-mining-stack` 或 Windows 明确确认清理将永久删除产品数据及所在目录的备份。完整恢复步骤见 [迁移指南](docs/migration.md)。
+* `cashsolo` 支持 --help、--version、status、core、web、self-test、admin setup-token、admin reset-password、backup --out PATH。维护命令使用本机管理员权限。reset-password 交互输入并撤销所有会话。setup-token 不能覆盖已有管理员。
+* Debian 使用 `sudo systemctl status cashsolo-core cashsolo-web` 和 `sudo journalctl -u cashsolo-core -u cashsolo-web -n 100`。Windows 使用 `Get-Service CashSoloCore,CashSoloWeb`，日志在 `%ProgramData%\CashSolo\logs`。控制台显示有限的审计条目。
+* 仅限后续 CashSolo 同名升级。升级前停两个系统服务并执行 `cashsolo backup --out 受限目录中的新路径`。备份包含密钥和明文 RPC 凭据，禁止上传。安装器覆盖升级保留数据。Debian `apt remove cashsolo` 和 Windows 默认卸载保留数据，`apt purge cashsolo` 或 Windows 明确确认清理将永久删除产品数据及所在目录的备份。完整恢复步骤见 [迁移指南](docs/migration.md)。
 
 ## Debian 构建
 
-在 Debian 12 amd64 和 arm64 原生环境中分别执行 `bash packaging/build_linux.sh --arch auto`，需 Python 3.12、dpkg、Git、file、binutils。容器与 runner 定义见 [发布工作流](.github/workflows/release.yml)。安装用户不需要系统 Python。
+在 Debian 12 amd64 和 arm64 原生环境中分别执行 `bash packaging/build_linux.sh --arch auto`，需 Python 3.12、dpkg、Git、file、binutils。容器与 runner 定义见 [发布工作流](.github/workflows/release.yml)。安装用户不需要系统 Python。构建产物分别为 `dist/cashsolo_1.0.0_amd64.deb` 和 `dist/cashsolo_1.0.0_arm64.deb`，每个包都有同名的 .sha256 和 .json。
 
 ## 架构与开发
 

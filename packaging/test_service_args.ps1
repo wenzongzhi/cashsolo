@@ -13,7 +13,7 @@ if (-not $definition) { throw 'Missing service registration' }
 . ([scriptblock]::Create($definition.Extent.Text))
 function Invoke-CimMethod($ClassName,$MethodName,$Arguments) {
     if ($ClassName -ne 'Win32_Service' -or $MethodName -ne 'Create') { throw 'Unexpected WMI call' }
-    if ($Arguments.PathName -cne ('"C:\Program Files\BCH Mining Stack\' + $expected + '.exe"')) { throw 'Path split or unquoted' }
+    if ($Arguments.PathName -cne ('"C:\Program Files\CashSolo\' + $expected + '.exe"')) { throw 'Path split or unquoted' }
     if ($Arguments.StartName -ne "NT SERVICE\$expected" -or $Arguments.StartMode -ne 'Automatic') { throw 'Service identity or startup mismatch' }
     if ($Arguments.ContainsKey('StartPassword')) { throw 'Unexpected password' }
     $script:calls += 1
@@ -21,12 +21,12 @@ function Invoke-CimMethod($ClassName,$MethodName,$Arguments) {
 }
 $calls=0
 $code=0
-foreach ($expected in 'BCHMiningCore','BCHMiningWeb') {
-    Register-MiningService $expected "C:\Program Files\BCH Mining Stack\$expected.exe"
+foreach ($expected in 'CashSoloCore','CashSoloWeb') {
+    Register-MiningService $expected "C:\Program Files\CashSolo\$expected.exe"
 }
 $code=5
 try {
-    Register-MiningService $expected "C:\Program Files\BCH Mining Stack\$expected.exe"
+    Register-MiningService $expected "C:\Program Files\CashSolo\$expected.exe"
     throw 'Ignored failed registration'
 } catch {
     if ($_.Exception.Message -notlike '*returned 5') { throw }

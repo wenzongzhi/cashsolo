@@ -10,11 +10,11 @@ from conftest import port
 from harness import Miner, Node, legacy
 from playwright.async_api import async_playwright, expect
 
-from bch_mining_stack.api import control
-from bch_mining_stack.auth import issue
-from bch_mining_stack.manager import Manager
-from bch_mining_stack.server import start, terminate
-from bch_mining_stack.web import Web
+from cashsolo.api import control
+from cashsolo.auth import issue
+from cashsolo.manager import Manager
+from cashsolo.server import start, terminate
+from cashsolo.web import Web
 
 
 async def main(root, node):
@@ -41,6 +41,8 @@ async def main(root, node):
             errors = []
             page.on("pageerror", lambda e: errors.append(type(e).__name__))
             await page.goto(f"http://127.0.0.1:{paths.admin}/")
+            await expect(page).to_have_title("CashSolo Admin")
+            await expect(page.locator("h1")).to_have_text("CashSolo Admin")
             password = secrets.token_urlsafe(20)
             for group, fields in dict(
                 adminFields=dict(
@@ -66,6 +68,8 @@ async def main(root, node):
                 await asyncio.to_thread(miner.login, legacy() + ".NerdQaxe-01")
                 await page.set_viewport_size({"width": 390, "height": 844})
                 await page.goto(f"http://127.0.0.1:{public}")
+                await expect(page).to_have_title("Bitcoin Cash · Solo mining")
+                await expect(page.locator("h1")).to_have_text("CashSolo Dashboard")
                 await page.fill("#address", legacy())
                 await page.click("#lookup button")
                 await expect(page.locator("tbody")).to_contain_text(

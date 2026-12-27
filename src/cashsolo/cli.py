@@ -32,11 +32,11 @@ port = 17333
 
 def system_root():
     if not WIN:
-        return Path("/var/lib/bch-mining-stack")
+        return Path("/var/lib/cashsolo")
     buf = ctypes.create_unicode_buffer(1024)
     if ctypes.windll.shell32.SHGetFolderPathW(None, 35, None, 0, buf) != 0:
         raise PermissionError()
-    return Path(buf.value) / "BCH Mining Stack"
+    return Path(buf.value) / "CashSolo"
 
 
 def create(path, value):
@@ -61,11 +61,11 @@ class Paths:
         self.root = Path(dev).resolve() if dev else system_root()
         shared = self.root / "shared"
         self.bootstrap = (
-            shared if WIN or dev else Path("/etc/bch-mining-stack")
+            shared if WIN or dev else Path("/etc/cashsolo")
         ) / "bootstrap.toml"
         self.secret = shared / "control.key"
         self.snapshot = (
-            self.root / "runtime" if WIN or dev else Path("/run/bch-mining-stack")
+            self.root / "runtime" if WIN or dev else Path("/run/cashsolo")
         ) / "runtime_status.json"
         if init:
             for folder in (
@@ -228,7 +228,7 @@ def status(paths):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        prog="bch-mining-stack", description="BCH Solo Mining · " + str(system_root())
+        prog="cashsolo", description="CashSolo · BCH Solo Mining · " + str(system_root())
     )
     parser.add_argument("--version", action="version", version=__version__)
     if not getattr(sys, "frozen", False):
@@ -259,7 +259,7 @@ def main(argv=None):
         paths = Paths(dev, cmd == "initialize")
         if cmd == "initialize":
             print(
-                f"Admin http://127.0.0.1:{paths.admin} · bch-mining-stack admin setup-token"
+                f"Admin http://127.0.0.1:{paths.admin} · cashsolo admin setup-token"
             )
         elif cmd in ("core", "web"):
             from .server import core_service
@@ -271,7 +271,7 @@ def main(argv=None):
             if not WIN and not dev:
                 import pwd
 
-                account = pwd.getpwnam("bch-mining-web")
+                account = pwd.getpwnam("cashsolo-web")
                 os.setgroups([])
                 os.setgid(account.pw_gid)
                 os.setuid(account.pw_uid)

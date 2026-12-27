@@ -1,12 +1,23 @@
 import hashlib
 import json
+import os
 
 import pytest
 
-from bch_mining_stack import auth
-from bch_mining_stack.cli import Paths, backup, lock, main
-from bch_mining_stack.config import Fault
-from bch_mining_stack.db import db, migrate
+from cashsolo import auth
+from cashsolo.cli import Paths, backup, lock, main, system_root
+from cashsolo.config import Fault
+from cashsolo.db import db, migrate
+
+
+def test_cli_identity(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--help"])
+    assert exit_info.value.code == 0
+    help_text = capsys.readouterr().out
+    assert "usage: cashsolo " in help_text
+    assert "CashSolo · BCH Solo Mining" in help_text
+    assert system_root().name == ("CashSolo" if os.name == "nt" else "cashsolo")
 
 
 def test_maintenance(tmp_path):

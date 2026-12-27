@@ -6,10 +6,10 @@ from conftest import port, wait
 from fastapi.testclient import TestClient
 from harness import legacy
 
-from bch_mining_stack import auth
-from bch_mining_stack.api import control
-from bch_mining_stack.config import Fault
-from bch_mining_stack.web import Web
+from cashsolo import auth
+from cashsolo.api import control
+from cashsolo.config import Fault
+from cashsolo.web import Web
 
 origin = "http://127.0.0.1:8001"
 creds = dict(username="admin", password="not a real password")
@@ -29,13 +29,19 @@ def web(tmp_path, manager):
     with TestClient(w.admin, base_url=origin, headers={"Origin": origin}) as c:
         yield w, c
         if w.pair:
-            from bch_mining_stack.server import terminate
+            from cashsolo.server import terminate
 
             c.portal.call(terminate, w.pair)
         c.portal.call(w.client.aclose)
 
 
 p = "/admin/api/v1/"
+
+
+def test_api_titles(web):
+    w, _ = web
+    assert w.admin.openapi()["info"]["title"] == "CashSolo Admin"
+    assert w.public.openapi()["info"]["title"] == "CashSolo Dashboard"
 
 
 def sign(c):
