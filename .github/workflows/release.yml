@@ -84,7 +84,37 @@ jobs:
             throw 'Windows installer digest mismatch'
           }
           "$digest  $($file.Name)"
-      - run: ./packaging/test_windows.ps1 -TestLan
+      - name: Test Windows installation, LAN, upgrade and removal
+        id: install
+        # Inno Setup launches Windows PowerShell 5.1. Avoid passing pwsh's
+        # incompatible module search path through the installer process.
+        shell: powershell
+        run: |
+          Get-Command Set-Acl, Invoke-CimMethod -ErrorAction Stop | Select-Object Name, Source
+          ./packaging/test_windows.ps1 -TestLan
+      - name: Report installation failure without configuration or keys
+        if: failure() && steps.install.outcome == 'failure'
+        shell: powershell
+        run: |
+          $app = Join-Path $env:ProgramFiles 'CashSolo'
+          $data = Join-Path $env:ProgramData 'CashSolo'
+          foreach ($name in 'CashSoloCore', 'CashSoloWeb') {
+            $svc = Get-CimInstance Win32_Service -Filter "Name='$name'"
+            if ($svc) { $svc | Select-Object Name, State, StartMode, ExitCode }
+            else { Write-Host "$name not registered" }
+          }
+          foreach ($file in 'shared\bootstrap.toml', 'shared\control.key', 'core\core.db', 'web\web.db') {
+            Write-Host "$file present: $(Test-Path -LiteralPath (Join-Path $data $file))"
+          }
+          $log = Join-Path $app 'service-install.log'
+          if (Test-Path -LiteralPath $log) {
+            foreach ($entry in (Get-Content -LiteralPath $log -Tail 4)) {
+              if ($entry -match '(Install|Prepare|Remove|Purge) line \d+') { Write-Host "services.ps1 $($Matches[0])" }
+              if ($entry -match 'returned \d+|exit \d+|Access is denied|not recognized|reparse point|readiness check failed') {
+                Write-Host "Error category: $($Matches[0])"
+              }
+            }
+          }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windows
