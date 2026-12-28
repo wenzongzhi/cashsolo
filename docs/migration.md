@@ -6,7 +6,7 @@
 
 1. 在维护窗口记录配置。若需要历史数据，先停止两个旧服务，用旧版工具冷备份，或将已停用的旧目录私下归档。备份含凭据和密钥，不上传，也不导入 CashSolo。
 2. Windows 使用旧版卸载程序，询问是否删除数据时选择“否”。确认 BCHMiningCore、BCHMiningWeb 和 BCHMiningStack-LAN 已移除。Debian 用包管理器移除旧包 bitcoincash-mining-stack，保留所需数据。确认旧服务已退出，所用端口已释放。
-3. 按 [README](../README.md#安装与初始化) 安装 CashSolo。管理员 PowerShell 运行 `& "$env:ProgramFiles\CashSolo\cashsolo.exe" admin setup-token`，Debian 运行 `sudo cashsolo admin setup-token`。重新设置管理员、节点与矿机参数，核对网络和收款地址。验证通过后再决定是否处理旧归档。
+3. 按 [README](readme/README.zh-CN.md#安装与初始化) 安装 CashSolo。管理员 PowerShell 运行 `& "$env:ProgramFiles\CashSolo\cashsolo.exe" admin setup-token`，Debian 运行 `sudo cashsolo admin setup-token`。重新设置管理员、节点与矿机参数，核对网络和收款地址。验证通过后再决定是否处理旧归档。
 
 ## 从独立代理首次切换
 

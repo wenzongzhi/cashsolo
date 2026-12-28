@@ -1,6 +1,6 @@
 # CashSolo 源码开发与测试
 
-如果只需要生成 Windows 安装包，直接按 [README 的 Windows 本地构建步骤](../README.md#windows-本地构建) 操作。构建脚本会自动执行依赖安装、核心和产品回归、冻结程序自检。
+如果只需要生成 Windows 安装包，直接按 [README 的 Windows 本地构建步骤](readme/README.zh-CN.md#windows-本地构建) 操作。构建脚本会自动执行依赖安装、核心和产品回归、冻结程序自检。
 
 ## 准备源码环境
 
@@ -75,4 +75,6 @@ Windows 的 `start.bat` 和 `start.ps1` 可在开发环境准备好后启动两�
 * 安装 Chrome 和 Playwright 1.56.0 后，执行 `python tests/browser_e2e.py`。
 * 已有独立 BCHN 二进制时执行 `python tests/regtest.py /path/to/bitcoind --latency`，脚本只启动临时 Regtest 节点。
 * Windows 安装验收脚本 `packaging/test_windows.ps1` 会实际安装、重启和卸载服务，仅限干净的一次性虚拟机。另在干净的 Windows VM 中以管理员身份运行 `.\packaging\test_windows.ps1 -TestLan`，可检查首次安装默认不开放 LAN、第二轮显式选择 LAN 后的规则范围与卸载清理。
-* [CI](../.github/workflows/ci.yml) 执行源码和回环回归。[发布工作流](../.github/workflows/release.yml) 支持手动构建及受保护版本标签。受保护版本标签触发的三个目标全部成功后才创建预发布草稿。未完成硬件验收前不正式发布。
+* 所有 PR 在创建、更新提交或重新打开时运行 [CI](../.github/workflows/ci.yml)。普通开发分支和普通标签的 push 也运行 CI。直接推送到 `main` 或 `master` 不触发工作流。
+* 向 `codex/product-v1` 推送或推送匹配 `v*.*.*` 的标签时，由[打包工作流](../.github/workflows/release.yml)调用一次 CI，再在 Windows x64、Debian amd64 和 arm64 构建并测试安装包。普通 CI 不重复处理这些 push。PR 更新和分支推送是两个独立事件。
+* 打包工作流进入默认分支后，也可从 Actions 手动运行。只有受保护的版本标签匹配项目版本，且三组构建、安装和产物校验通过时，才会创建预发布草稿。未完成硬件验收前不正式发布。
