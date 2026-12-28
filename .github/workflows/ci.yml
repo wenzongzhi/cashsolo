@@ -1,10 +1,11 @@
 name: CI
 on:
   push:
-    # Package pre-release calls this workflow for this branch.
-    branches-ignore: ['codex/product-v1']
-    tags: ['**']
+    # release.yml calls this workflow for product builds and version tags.
+    branches-ignore: ['main', 'master', 'codex/product-v1']
+    tags-ignore: ['v*.*.*']
   pull_request:
+    types: [opened, synchronize, reopened]
   workflow_call:
 permissions:
   contents: read
